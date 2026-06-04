@@ -1,4 +1,6 @@
-# check_references
+# Check References
+
+Did you or your student use AI to create a bibtex file with citations. Use this tool to cross-check with NASA ADS and cross-ref.org to see what is real and what is AI slop. Also, complete your bibtex entries in the process.
 
 `check_references` checks a BibTeX file against Crossref, NASA ADS, and cited web pages. It writes both a human-readable HTML report and a machine-readable JSON report so Codex or another tool can act on the results.
 
