@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from typing import Any
 
 
@@ -15,28 +16,61 @@ def badge(ok: bool, label: str) -> str:
     return f'<span class="badge {cls}"><span class="box">{symbol}</span>{h(label)}</span>'
 
 
+def doi_href(doi: str) -> str:
+    doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", doi.strip(), flags=re.I)
+    return f"https://doi.org/{doi}" if doi else ""
+
+
+def ads_href(bibcode: str) -> str:
+    return f"https://ui.adsabs.harvard.edu/abs/{bibcode}" if bibcode else ""
+
+
+def arxiv_href(arxiv_id: str) -> str:
+    arxiv_id = arxiv_id.strip()
+    return f"https://arxiv.org/abs/{arxiv_id}" if arxiv_id else ""
+
+
+def link(label: str, url: str) -> str:
+    return f"<a href='{h(url)}' target='_blank' rel='noopener'>{h(label)}</a>"
+
+
+def render_value(key: str, value: Any) -> str:
+    if value in (None, "", []):
+        return ""
+    text = str(value)
+    if key == "doi":
+        parts = [part.strip() for part in text.split(";") if part.strip()]
+        return "; ".join(link(part, doi_href(part)) for part in parts)
+    if key == "bibcode":
+        return link(text, ads_href(text))
+    if key in {"url", "arxiv_url", "final_url"}:
+        return link(text, text)
+    if key == "arxiv":
+        return link(text, arxiv_href(text))
+    if re.match(r"^https?://", text):
+        return link(text, text)
+    return h(value)
+
+
 def render_links(links: list[dict[str, str]]) -> str:
     if not links:
         return "<p class='muted'>No external links found.</p>"
-    return "<div class='links'>" + "".join(f"<a href='{h(link['url'])}' target='_blank' rel='noopener'>{h(link['label'])}</a>" for link in links) + "</div>"
+    return "<div class='links'>" + "".join(link(item["label"], item["url"]) for item in links) + "</div>"
 
 
 def render_source(name: str, source: dict[str, Any], checks: dict[str, Any]) -> str:
     rows = []
-    for key in ["found", "title", "year", "journal", "volume", "pages", "doi", "bibcode", "url", "arxiv_url", "query", "error"]:
+    for key in ["found", "title", "year", "journal", "volume", "pages", "doi", "bibcode", "url", "arxiv", "arxiv_url", "query", "error"]:
         value = source.get(key)
         if value not in (None, "", []):
-            if key in {"url", "arxiv_url"}:
-                rows.append(f"<dt>{h(key)}</dt><dd><a href='{h(value)}' target='_blank' rel='noopener'>{h(value)}</a></dd>")
-            else:
-                rows.append(f"<dt>{h(key)}</dt><dd>{h(value)}</dd>")
+            rows.append(f"<dt>{h(key)}</dt><dd>{render_value(key, value)}</dd>")
     check_rows = []
     for row in checks.get("checks", []):
         check_rows.append(
             "<tr>"
             f"<td>{badge(bool(row['ok']), row['field'])}</td>"
-            f"<td>{h(row.get('bib'))}</td>"
-            f"<td>{h(row.get('source'))}</td>"
+            f"<td>{render_value(row['field'], row.get('bib'))}</td>"
+            f"<td>{render_value(row['field'], row.get('source'))}</td>"
             "</tr>"
         )
     source_html = "<dl>" + "".join(rows) + "</dl>" if rows else "<p class='muted'>Not checked.</p>"
@@ -151,4 +185,3 @@ window.addEventListener("DOMContentLoaded", () => {
     out.append("<script type='application/json' id='reference-report-json'>" + h(json.dumps(report)) + "</script>")
     out.append("</main></body></html>")
     return "\n".join(out)
-
