@@ -46,6 +46,36 @@ This writes:
 
 The HTML page has clickable citation links and local manual validation buttons. The manual button state is stored in browser `localStorage`; the authoritative automated output is `report.json`.
 
+For explicit subcommands, the same check is:
+
+```sh
+check-references check references.bib --out-dir reference_report
+```
+
+## Create BibTeX
+
+Create a BibTeX entry from a DOI, ADS bibcode, or title query:
+
+```sh
+check-references make-bibtex '10.1029/JZ067i010p03851'
+check-references make-bibtex '1962JGR....67.3851L'
+check-references make-bibtex 'Radio Echoes from a Manned Satellite during Re-Entry' --list
+```
+
+Write the selected entry and candidate metadata:
+
+```sh
+check-references make-bibtex 'Radio Echoes from a Manned Satellite during Re-Entry' \
+  --list \
+  --index 0 \
+  --output lin_1962_mercury_reentry.bib \
+  --json-out lin_1962_mercury_reentry.json
+```
+
+The candidate JSON includes Crossref and NASA ADS candidates, source metadata, ranking scores, and the generated BibTeX for each candidate.
+
+When Crossref and NASA ADS return records with the same DOI, the tool adds a `merged` candidate before the individual source candidates. The merged entry uses Crossref bibliographic fields where available and adds ADS-specific metadata such as `adsurl`.
+
 ## Test
 
 ```sh
