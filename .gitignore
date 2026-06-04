@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+*.egg-info/
+.ads_api_key
+ads_api_key.txt
+reference_report/
+report/
+cache.json
+

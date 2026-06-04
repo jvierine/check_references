@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "check-references"
+version = "0.1.0"
+description = "Check BibTeX references against Crossref, NASA ADS, and cited web pages."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Juha Vierinen" }
+]
+dependencies = [
+  "beautifulsoup4>=4.12",
+  "bibtexparser>=1.4",
+  "habanero>=1.2",
+  "requests>=2.31"
+]
+
+[project.scripts]
+check-references = "check_references.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/check_references"]
