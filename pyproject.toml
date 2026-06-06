@@ -15,6 +15,7 @@ dependencies = [
   "beautifulsoup4>=4.12",
   "bibtexparser>=1.4",
   "habanero>=1.2",
+  "openai>=2.0",
   "requests>=2.31"
 ]
 
