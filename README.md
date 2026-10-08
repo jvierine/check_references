@@ -16,6 +16,9 @@ The checker compares, when available:
 
 It also adds clickable links for DOI, NASA ADS, arXiv, Crossref, and cited URLs.
 
+BibLaTeX entry types, including `@online` and `@software`, are preserved rather
+than silently skipped. Web references are checked against their cited URLs.
+
 ## Install
 
 ```sh

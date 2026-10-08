@@ -9,6 +9,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 import bibtexparser
+from bibtexparser.bparser import BibTexParser
 import requests
 from bs4 import BeautifulSoup
 from habanero import Crossref
@@ -30,7 +31,8 @@ class Options:
 
 def load_bibtex(path: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
     text = path.read_text(encoding="utf-8")
-    db = bibtexparser.loads(text)
+    # BibLaTeX uses entry types such as @online that the default parser drops.
+    db = bibtexparser.loads(text, parser=BibTexParser(ignore_nonstandard_types=False))
     raw: dict[str, str] = {}
     for match in re.finditer(r"(?ms)^@\w+\s*\{\s*([^,\s]+)\s*,.*?(?=^@\w+\s*\{|\Z)", text):
         raw[match.group(1)] = match.group(0).strip()

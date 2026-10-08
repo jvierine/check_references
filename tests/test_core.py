@@ -1,8 +1,11 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from check_references.core import (
     arxiv_id_from_text,
     author_match,
+    load_bibtex,
     normalize_doi,
     normalize_pages,
     pages_match,
@@ -13,6 +16,27 @@ from check_references.core import (
 
 
 class CoreTests(unittest.TestCase):
+    def test_load_biblatex_preserves_online_and_custom_entries(self):
+        source = """@online{mission,
+ title={Mission status}, url={https://example.org/mission}, year={2026}
+}
+@software{tool,
+ title={Analysis tool}, url={https://example.org/tool}, year={2026}
+}
+@article{paper,
+ title={Research paper}, author={Smith, A.}, year={2025}
+}
+"""
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "references.bib"
+            path.write_text(source, encoding="utf-8")
+            entries, raw = load_bibtex(path)
+        self.assertEqual({entry["ID"] for entry in entries}, {"mission", "tool", "paper"})
+        self.assertEqual(set(raw), {"mission", "tool", "paper"})
+        mission = next(entry for entry in entries if entry["ID"] == "mission")
+        self.assertEqual(mission["ENTRYTYPE"], "online")
+        self.assertFalse(should_query_scholarly(mission))
+
     def test_normalize_doi(self):
         self.assertEqual(normalize_doi("https://doi.org/10.1029/JZ067i010p03851"), "10.1029/jz067i010p03851")
 
